@@ -14,41 +14,14 @@ type Post = {
   time: string;
 };
 
-const initialPosts: Post[] = [
-  {
-    id: 1,
-    category: "Desabafo",
-    province: "Luanda",
-    text: "Às vezes sorrimos para todos, mas por dentro estamos a lutar batalhas que ninguém conhece.",
-    likes: 128,
-    comments: 24,
-    time: "Há 5 min",
-  },
-  {
-    id: 2,
-    category: "Amor",
-    province: "Benguela",
-    text: "Será que ainda existem pessoas que querem algo verdadeiro, sem jogos e mentiras?",
-    likes: 86,
-    comments: 17,
-    time: "Há 12 min",
-  },
-  {
-    id: 3,
-    category: "Segredos",
-    province: "Huambo",
-    text: "Tenho um sonho enorme, mas ainda não tive coragem de contar a ninguém.",
-    likes: 64,
-    comments: 9,
-    time: "Há 20 min",
-  },
-];
+// O mural começa sem publicações fictícias.
+const initialPosts: Post[] = [];
 
 const categories = ["Todos", "Desabafo", "Amor", "Segredos", "Confissões"];
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState("Todos");
-  const [posts, setPosts] = useState(initialPosts);
+  const [posts, setPosts] = useState<Post[]>(initialPosts);
   const [likedPosts, setLikedPosts] = useState<number[]>([]);
   const [newPost, setNewPost] = useState("");
   const [showComposer, setShowComposer] = useState(false);
@@ -407,6 +380,40 @@ export default function Home() {
           color: #d17aff;
         }
 
+        .empty-posts {
+          background: #110d16;
+          border: 1px solid #302039;
+          border-radius: 14px;
+          padding: 35px 20px;
+          text-align: center;
+          margin-top: 14px;
+        }
+
+        .empty-icon {
+          width: 55px;
+          height: 55px;
+          margin: 0 auto 15px;
+          border-radius: 50%;
+          background: #321442;
+          color: #d29aff;
+          display: grid;
+          place-items: center;
+          font-size: 25px;
+        }
+
+        .empty-posts strong {
+          display: block;
+          font-size: 14px;
+          margin-bottom: 9px;
+        }
+
+        .empty-posts p {
+          color: #a99bb3;
+          font-size: 12px;
+          line-height: 1.7;
+          margin: 0;
+        }
+
         .right-highlight {
           text-align: center;
           background: linear-gradient(150deg, #35134c, #130d19);
@@ -488,6 +495,11 @@ export default function Home() {
             padding: 15px;
           }
 
+          .post-actions {
+            gap: 12px;
+            flex-wrap: wrap;
+          }
+
           .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -545,7 +557,9 @@ export default function Home() {
         </div>
 
         <div className="top-actions">
-          <button className="icon-button" aria-label="Notificações">♧</button>
+          <button className="icon-button" aria-label="Notificações">
+            ♧
+          </button>
 
           <Link
             href="/perfil"
@@ -584,23 +598,27 @@ export default function Home() {
           <div className="side-card">
             <div className="side-title">A TUA LIBERDADE</div>
             <p style={{ color: "#bcaec7", fontSize: 12, lineHeight: 1.7 }}>
-              Aqui podes falar livremente. Protege a tua privacidade e respeita os outros.
+              Aqui podes falar livremente. Protege a tua privacidade e respeita
+              os outros.
             </p>
           </div>
         </aside>
 
         <section>
           <div className="hero">
-            <h1>Bem-vindo ao <span>SOMBRA</span></h1>
+            <h1>
+              Bem-vindo ao <span>SOMBRA</span>
+            </h1>
             <p>
-              Aqui, ninguém sabe quem és. Fala tudo.
-              Partilha o que sentes, sem revelar a tua identidade.
+              Aqui, ninguém sabe quem és. Fala tudo. Partilha o que sentes,
+              sem revelar a tua identidade.
             </p>
           </div>
 
           <div className="composer">
             <div className="composer-top">
               <div className="anonymous-icon">♟</div>
+
               <button
                 className="composer-button"
                 onClick={() => setShowComposer(!showComposer)}
@@ -617,6 +635,7 @@ export default function Home() {
                   placeholder="Escreve aqui o que tens no coração..."
                   maxLength={1000}
                 />
+
                 <div style={{ display: "flex", justifyContent: "flex-end" }}>
                   <button className="purple-button" onClick={publishPost}>
                     Publicar anonimamente
@@ -650,48 +669,59 @@ export default function Home() {
             <small>Em destaque</small>
           </div>
 
-          {filteredPosts.map((post) => (
-            <article className="post" key={post.id}>
-              <div className="post-header">
-                <div className="post-user">
-                  <div className="anonymous-icon">♟</div>
-                  <div>
-                    <strong>Alguém na Sombra</strong>
-                    <small>{post.province} · {post.time}</small>
+          {filteredPosts.length > 0 ? (
+            filteredPosts.map((post) => (
+              <article className="post" key={post.id}>
+                <div className="post-header">
+                  <div className="post-user">
+                    <div className="anonymous-icon">♟</div>
+
+                    <div>
+                      <strong>Alguém na Sombra</strong>
+                      <small>
+                        {post.province} · {post.time}
+                      </small>
+                    </div>
                   </div>
+
+                  <span className="post-category">{post.category}</span>
                 </div>
-                <span className="post-category">{post.category}</span>
-              </div>
 
-              <p className="post-text">{post.text}</p>
+                <p className="post-text">{post.text}</p>
 
-              <div className="post-actions">
-                <button
-                  className={`post-action ${
-                    likedPosts.includes(post.id) ? "liked" : ""
-                  }`}
-                  onClick={() => toggleLike(post.id)}
-                >
-                  ♥ {post.likes} Gostos
-                </button>
+                <div className="post-actions">
+                  <button
+                    className={`post-action ${
+                      likedPosts.includes(post.id) ? "liked" : ""
+                    }`}
+                    onClick={() => toggleLike(post.id)}
+                  >
+                    ♥ {post.likes} Gostos
+                  </button>
 
-                <button className="post-action">
-                  ◯ {post.comments} Comentários
-                </button>
+                  <button className="post-action">
+                    ◯ {post.comments} Comentários
+                  </button>
 
-                <button
-                  className="post-action"
-                  onClick={() => navigator.clipboard?.writeText(post.text)}
-                >
-                  ↗ Partilhar
-                </button>
-              </div>
-            </article>
-          ))}
-
-          {filteredPosts.length === 0 && (
-            <div className="side-card">
-              Ainda não existem publicações nesta categoria.
+                  <button
+                    className="post-action"
+                    onClick={() =>
+                      navigator.clipboard?.writeText(post.text)
+                    }
+                  >
+                    ↗ Partilhar
+                  </button>
+                </div>
+              </article>
+            ))
+          ) : (
+            <div className="empty-posts">
+              <div className="empty-icon">♟</div>
+              <strong>Ainda não existem publicações.</strong>
+              <p>
+                Sê o primeiro a partilhar algo na Sombra.
+                A tua voz também merece ser ouvida.
+              </p>
             </div>
           )}
         </section>
@@ -700,7 +730,9 @@ export default function Home() {
           <div className="side-card right-highlight">
             <div className="big">✉</div>
             <strong>A tua caixa anónima</strong>
-            <p>Recebe mensagens de pessoas que querem falar contigo.</p>
+            <p>
+              Recebe mensagens de pessoas que querem falar contigo.
+            </p>
             <button className="purple-button">Explorar</button>
           </div>
 
